@@ -12,40 +12,52 @@ import {
 } from "@/components/ui/table";
 import { useState } from "react";
 
-// --- Constantes fiscales 2025 ---
+// --- Constantes fiscales 2026 ---
 
-const TAX_YEAR = 2025;
+const TAX_YEAR = 2026;
 
+// Paliers fédéraux 2026 (indexés de 2,0 %, taux du 1er palier réduit à 14 %)
 const FEDERAL_BRACKETS = [
-  { min: 0, max: 57375, rate: 0.15 },
-  { min: 57375, max: 114750, rate: 0.205 },
-  { min: 114750, max: 158468, rate: 0.26 },
-  { min: 158468, max: 220000, rate: 0.29 },
-  { min: 220000, max: Infinity, rate: 0.33 },
+  { min: 0, max: 58523, rate: 0.14 },
+  { min: 58523, max: 117045, rate: 0.205 },
+  { min: 117045, max: 181440, rate: 0.26 },
+  { min: 181440, max: 258482, rate: 0.29 },
+  { min: 258482, max: Infinity, rate: 0.33 },
 ];
 
-const FEDERAL_BASIC_PERSONAL = 16129;
+const FEDERAL_CREDIT_RATE = 0.14;
+// Montant personnel de base fédéral : réduit graduellement entre le
+// 4e et le 5e palier
+const FEDERAL_BASIC_PERSONAL_MAX = 16452;
+const FEDERAL_BASIC_PERSONAL_MIN = 14829;
 const QUEBEC_ABATEMENT_RATE = 0.165;
 
+// Paliers du Québec 2026 (indexés de 2,05 %)
 const QUEBEC_BRACKETS = [
-  { min: 0, max: 53255, rate: 0.14 },
-  { min: 53255, max: 106495, rate: 0.19 },
-  { min: 106495, max: 129590, rate: 0.24 },
-  { min: 129590, max: Infinity, rate: 0.2575 },
+  { min: 0, max: 54345, rate: 0.14 },
+  { min: 54345, max: 108680, rate: 0.19 },
+  { min: 108680, max: 132245, rate: 0.24 },
+  { min: 132245, max: Infinity, rate: 0.2575 },
 ];
 
-const QUEBEC_BASIC_PERSONAL = 18571;
+const QUEBEC_CREDIT_RATE = 0.14;
+const QUEBEC_BASIC_PERSONAL = 18952;
 
-// Cotisations salariales
-const QPP_RATE = 0.064;
-const QPP_MAX_EARNINGS = 71300;
+// Cotisations salariales 2026
+const QPP_RATE = 0.063; // base + 1re cotisation supplémentaire
+const QPP_MAX_EARNINGS = 74600;
 const QPP_EXEMPTION = 3500;
+const QPP2_RATE = 0.04; // 2e cotisation supplémentaire
+const QPP2_MAX_EARNINGS = 85000;
 
-const EI_RATE = 0.0127;
-const EI_MAX_EARNINGS = 65000;
+const EI_RATE = 0.013; // taux réduit pour le Québec
+const EI_MAX_EARNINGS = 68900;
 
-const QPIP_RATE = 0.00494;
-const QPIP_MAX_EARNINGS = 98000;
+const QPIP_RATE = 0.0043;
+const QPIP_MAX_EARNINGS = 103000;
+
+const pctFr = (n: number) =>
+  (n * 100).toLocaleString("fr-CA", { maximumFractionDigits: 3 }) + " %";
 
 // --- Fonctions de calcul ---
 
@@ -79,9 +91,25 @@ function calculateBracketTax(
   return { totalTax, breakdown };
 }
 
+function getFederalBasicPersonal(netIncome: number) {
+  const [low, high] = [FEDERAL_BRACKETS[3].min, FEDERAL_BRACKETS[4].min];
+  if (netIncome <= low) return FEDERAL_BASIC_PERSONAL_MAX;
+  if (netIncome >= high) return FEDERAL_BASIC_PERSONAL_MIN;
+  const ratio = (netIncome - low) / (high - low);
+  return (
+    FEDERAL_BASIC_PERSONAL_MAX -
+    ratio * (FEDERAL_BASIC_PERSONAL_MAX - FEDERAL_BASIC_PERSONAL_MIN)
+  );
+}
+
 function calculatePayroll(revenuEmploi: number) {
   const qppEarnings = Math.min(revenuEmploi, QPP_MAX_EARNINGS);
-  const qpp = Math.max(0, (qppEarnings - QPP_EXEMPTION) * QPP_RATE);
+  const qpp1 = Math.max(0, (qppEarnings - QPP_EXEMPTION) * QPP_RATE);
+  const qpp2 = Math.max(
+    0,
+    (Math.min(revenuEmploi, QPP2_MAX_EARNINGS) - QPP_MAX_EARNINGS) * QPP2_RATE,
+  );
+  const qpp = qpp1 + qpp2;
 
   const eiEarnings = Math.min(revenuEmploi, EI_MAX_EARNINGS);
   const ei = eiEarnings * EI_RATE;
@@ -124,14 +152,15 @@ export default function CalculateurImpot() {
 
   // Fédéral
   const federal = calculateBracketTax(revenuImposable, FEDERAL_BRACKETS);
-  const creditPersonnelFed = FEDERAL_BASIC_PERSONAL * 0.15;
+  const montantPersonnelFed = getFederalBasicPersonal(revenuImposable);
+  const creditPersonnelFed = montantPersonnelFed * FEDERAL_CREDIT_RATE;
   const impotFedAvantAbattement = Math.max(0, federal.totalTax - creditPersonnelFed);
   const abattementQc = impotFedAvantAbattement * QUEBEC_ABATEMENT_RATE;
   const impotFederal = Math.max(0, impotFedAvantAbattement - abattementQc);
 
   // Québec
   const quebec = calculateBracketTax(revenuImposable, QUEBEC_BRACKETS);
-  const creditPersonnelQc = QUEBEC_BASIC_PERSONAL * 0.14;
+  const creditPersonnelQc = QUEBEC_BASIC_PERSONAL * QUEBEC_CREDIT_RATE;
   const impotQuebec = Math.max(0, quebec.totalTax - creditPersonnelQc);
 
   // Cotisations salariales
@@ -298,7 +327,7 @@ export default function CalculateurImpot() {
             </TableRow>
             <TableRow>
               <TableCell colSpan={3} className="font-medium">
-                Crédit personnel de base ({fmt(FEDERAL_BASIC_PERSONAL)} × 15 %)
+                Crédit personnel de base ({fmt(montantPersonnelFed)} × {pctFr(FEDERAL_CREDIT_RATE)})
               </TableCell>
               <TableCell className="text-right">
                 - {fmt(creditPersonnelFed)}
@@ -359,7 +388,7 @@ export default function CalculateurImpot() {
             </TableRow>
             <TableRow>
               <TableCell colSpan={3} className="font-medium">
-                Crédit personnel de base ({fmt(QUEBEC_BASIC_PERSONAL)} × 14 %)
+                Crédit personnel de base ({fmt(QUEBEC_BASIC_PERSONAL)} × {pctFr(QUEBEC_CREDIT_RATE)})
               </TableCell>
               <TableCell className="text-right">
                 - {fmt(creditPersonnelQc)}
@@ -392,19 +421,23 @@ export default function CalculateurImpot() {
           <TableBody>
             <TableRow>
               <TableCell className="font-medium">RRQ (Régime de rentes du Québec)</TableCell>
-              <TableCell className="text-right">6,4 %</TableCell>
-              <TableCell className="text-right">{fmt(QPP_MAX_EARNINGS)}</TableCell>
+              <TableCell className="text-right">
+                {pctFr(QPP_RATE)} + {pctFr(QPP2_RATE)}
+              </TableCell>
+              <TableCell className="text-right">
+                {fmt(QPP_MAX_EARNINGS)} / {fmt(QPP2_MAX_EARNINGS)}
+              </TableCell>
               <TableCell className="text-right">{fmt(payroll.qpp)}</TableCell>
             </TableRow>
             <TableRow>
               <TableCell className="font-medium">Assurance-emploi (AE)</TableCell>
-              <TableCell className="text-right">1,27 %</TableCell>
+              <TableCell className="text-right">{pctFr(EI_RATE)}</TableCell>
               <TableCell className="text-right">{fmt(EI_MAX_EARNINGS)}</TableCell>
               <TableCell className="text-right">{fmt(payroll.ei)}</TableCell>
             </TableRow>
             <TableRow>
               <TableCell className="font-medium">RQAP</TableCell>
-              <TableCell className="text-right">0,494 %</TableCell>
+              <TableCell className="text-right">{pctFr(QPIP_RATE)}</TableCell>
               <TableCell className="text-right">{fmt(QPIP_MAX_EARNINGS)}</TableCell>
               <TableCell className="text-right">{fmt(payroll.qpip)}</TableCell>
             </TableRow>
@@ -435,7 +468,8 @@ export default function CalculateurImpot() {
         <p className="text-sm text-muted-foreground mt-2">
           <strong>Inclus dans le calcul :</strong> Paliers d&apos;imposition
           fédéraux et provinciaux, montants personnels de base, abattement
-          fédéral du Québec (16,5 %), RRQ, assurance-emploi et RQAP.
+          fédéral du Québec (16,5 %), RRQ (incluant la 2e cotisation
+          supplémentaire), assurance-emploi et RQAP.
         </p>
       </div>
     </div>

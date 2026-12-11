@@ -10,28 +10,28 @@ Mes Finances (mesfinances.co) est un site web francophone créé par Sam, un dé
 
 URL: https://mesfinances.co/outils/calculateur-impot
 
-Calculateur d'impôt sur le revenu pour les résidents du Québec (Canada) pour l'année fiscale 2025.
+Calculateur d'impôt sur le revenu pour les résidents du Québec (Canada) pour l'année fiscale 2026.
 
-### Paliers d'imposition fédéraux (Canada) 2025
-- 0 $ à 57 375 $ : 15 %
-- 57 375 $ à 114 750 $ : 20,5 %
-- 114 750 $ à 158 468 $ : 26 %
-- 158 468 $ à 220 000 $ : 29 %
-- 220 000 $ et plus : 33 %
-- Montant personnel de base fédéral : 16 129 $
+### Paliers d'imposition fédéraux (Canada) 2026
+- 0 $ à 58 523 $ : 14 %
+- 58 523 $ à 117 045 $ : 20,5 %
+- 117 045 $ à 181 440 $ : 26 %
+- 181 440 $ à 258 482 $ : 29 %
+- 258 482 $ et plus : 33 %
+- Montant personnel de base fédéral : 16 452 $ (réduit graduellement jusqu'à 14 829 $ entre 181 440 $ et 258 482 $)
 - Abattement du Québec : 16,5 %
 
-### Paliers d'imposition provinciaux (Québec) 2025
-- 0 $ à 53 255 $ : 14 %
-- 53 255 $ à 106 495 $ : 19 %
-- 106 495 $ à 129 590 $ : 24 %
-- 129 590 $ et plus : 25,75 %
-- Montant personnel de base Québec : 18 571 $
+### Paliers d'imposition provinciaux (Québec) 2026
+- 0 $ à 54 345 $ : 14 %
+- 54 345 $ à 108 680 $ : 19 %
+- 108 680 $ à 132 245 $ : 24 %
+- 132 245 $ et plus : 25,75 %
+- Montant personnel de base Québec : 18 952 $
 
-### Cotisations salariales 2025
-- RRQ (Régime de rentes du Québec) : 6,4 % (max 71 300 $, exemption 3 500 $)
-- Assurance-emploi : 1,27 % (max 65 000 $)
-- RQAP (Régime québécois d'assurance parentale) : 0,494 % (max 98 000 $)
+### Cotisations salariales 2026
+- RRQ (Régime de rentes du Québec) : 6,3 % (max 74 600 $, exemption 3 500 $), plus 4 % entre 74 600 $ et 85 000 $
+- Assurance-emploi : 1,30 % (max 68 900 $)
+- RQAP (Régime québécois d'assurance parentale) : 0,43 % (max 103 000 $)
 
 Le calculateur affiche le revenu brut, l'impôt fédéral, l'impôt provincial, les cotisations, le revenu net, le taux marginal combiné et le taux effectif d'imposition.
 
@@ -87,7 +87,7 @@ Calculateur des prestations du Régime québécois d'assurance parentale (RQAP) 
 - Prestations de maternité
 - Prestations de paternité
 
-### Paramètres 2025
+### Paramètres 2026
 - Revenu assurable maximum : 103 000 $
 - Régime de base maternité : 70 % du salaire pendant 18 semaines
 - Régime particulier maternité : 75 % du salaire pendant 15 semaines

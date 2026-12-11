@@ -12,6 +12,15 @@ import {
 } from "@/components/ui/table";
 import { useState } from "react";
 
+// TPS (5 %) + TVQ (9,975 %)
+const TAXES_VENTE = 0.14975;
+
+const formatPct = (n: number, decimals: number) =>
+  n.toLocaleString("fr-CA", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }) + " %";
+
 export default function CourtierCalculator() {
   const [prixAchat, setPrixAchat] = useState<number>(400000);
   const [prixVente, setPrixVente] = useState<number>(500000);
@@ -36,11 +45,14 @@ export default function CourtierCalculator() {
   };
 
   const calculateFrais = (prix: number, taux: number): number => {
-    return (prix * taux * 1.15) / 100;
+    return ((prix * taux) / 100) * (1 + TAXES_VENTE);
   };
 
   const prixRange = generatePrixVenteRange(prixVente);
   const fraisRange = generateFraisCourtageRange(fraisCourtage);
+
+  const fraisTotal = calculateFrais(prixVente, fraisCourtage);
+  const plusValue = prixVente - prixAchat;
 
   const formatNumberForMobile = (number: number) => {
     const roundedToThousand = Math.round(number / 1000);
@@ -98,7 +110,7 @@ export default function CourtierCalculator() {
               <TableCell className="font-bold"></TableCell>
               {fraisRange.map((taux) => (
                 <TableCell key={taux} className="text-right font-bold">
-                  {taux <= 0 ? "-" : `${taux.toFixed(2)}%`}
+                  {taux <= 0 ? "-" : formatPct(taux, 2)}
                 </TableCell>
               ))}
             </TableRow>
@@ -152,28 +164,36 @@ export default function CourtierCalculator() {
           {prixVente.toLocaleString("fr-CA")} $
         </span>
         , les frais de courtage à{" "}
-        <span className="font-semibold">{fraisCourtage}%</span>, incluant les
-        taxes de vente de 15%, seraient de{" "}
         <span className="font-semibold">
-          {Math.ceil(calculateFrais(prixVente, fraisCourtage)).toLocaleString(
-            "fr-CA",
-          )}{" "}
-          $
+          {fraisCourtage.toLocaleString("fr-CA")} %
         </span>
-        . Compte tenu d&apos;un prix d&apos;achat de{" "}
+        , incluant la TPS et la TVQ (14,975 %), seraient de{" "}
         <span className="font-semibold">
-          {prixAchat.toLocaleString("fr-CA")} $
+          {Math.ceil(fraisTotal).toLocaleString("fr-CA")} $
         </span>
-        , ce montant représente{" "}
-        <span className="font-semibold">
-          {(
-            (calculateFrais(prixVente, fraisCourtage) /
-              (prixVente - prixAchat)) *
-            100
-          ).toFixed(1)}
-          %
-        </span>{" "}
-        du gain en capital.
+        .{" "}
+        {plusValue > 0 ? (
+          <>
+            Compte tenu d&apos;un prix d&apos;achat de{" "}
+            <span className="font-semibold">
+              {prixAchat.toLocaleString("fr-CA")} $
+            </span>
+            , ce montant représente{" "}
+            <span className="font-semibold">
+              {formatPct((fraisTotal / plusValue) * 100, 1)}
+            </span>{" "}
+            de la plus-value brute (
+            {plusValue.toLocaleString("fr-CA")} $).
+          </>
+        ) : (
+          <>
+            Avec un prix d&apos;achat de{" "}
+            <span className="font-semibold">
+              {prixAchat.toLocaleString("fr-CA")} $
+            </span>
+            , la vente ne génère aucune plus-value.
+          </>
+        )}
       </div>
     </div>
   );

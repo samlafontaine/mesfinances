@@ -19,6 +19,9 @@ import {
 } from "@/components/ui/table";
 import { useState } from "react";
 
+// Revenu maximal assurable RQAP 2026
+const MAX_INSURABLE_EARNINGS = 103000;
+
 export default function RQAPCalculator() {
   const [salaireAnnuel, setSalaireAnnuel] = useState<number>(50000);
   const [regime, setRegime] = useState<"base" | "particulier">("base");
@@ -32,9 +35,7 @@ export default function RQAPCalculator() {
     regime: "base" | "particulier",
     type: "maternite" | "paternite",
   ) => {
-    // Maximum insurable earnings for 2025
-    const maxInsurableEarnings = 103000;
-    const salaireInsurable = Math.min(salaire, maxInsurableEarnings);
+    const salaireInsurable = Math.min(salaire, MAX_INSURABLE_EARNINGS);
     const salaireHebdomadaire = (salaireInsurable / 365) * 7;
 
     if (type === "maternite") {
@@ -77,9 +78,7 @@ export default function RQAPCalculator() {
     salaire: number,
     regime: "base" | "particulier",
   ) => {
-    // Maximum insurable earnings for 2025
-    const maxInsurableEarnings = 103000;
-    const salaireInsurable = Math.min(salaire, maxInsurableEarnings);
+    const salaireInsurable = Math.min(salaire, MAX_INSURABLE_EARNINGS);
     const salaireHebdomadaire = (salaireInsurable / 365) * 7;
 
     if (regime === "base") {

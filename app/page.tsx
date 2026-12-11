@@ -35,7 +35,7 @@ export default function Home() {
       link: "/outils/calculateur-impot",
       title: "Calculateur d'impôt",
       icon: "🧮",
-      description: "Estime tes impôts provinciaux et fédéraux pour 2025.",
+      description: "Estime tes impôts provinciaux et fédéraux pour 2026.",
       tag: "Finances personnelles",
     },
     {

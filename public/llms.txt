@@ -6,7 +6,7 @@ Mes Finances est un site web francophone créé par Sam, un développeur montré
 
 ## Outils - Finances personnelles
 
-- [Calculateur d'impôt](https://mesfinances.co/outils/calculateur-impot): Estime tes impôts provinciaux (Québec) et fédéraux (Canada) pour 2025. Inclut les paliers d'imposition, le taux marginal et le taux effectif.
+- [Calculateur d'impôt](https://mesfinances.co/outils/calculateur-impot): Estime tes impôts provinciaux (Québec) et fédéraux (Canada) pour 2026. Inclut les paliers d'imposition, le taux marginal et le taux effectif.
 - [Fonds d'urgence](https://mesfinances.co/outils/fonds-urgence): Calcule le montant idéal de ton fonds d'urgence selon tes dépenses mensuelles.
 - [CELI vs REER](https://mesfinances.co/outils/celi-vs-reer): Découvre si tu devrais cotiser à ton CELI ou ton REER selon ta situation fiscale.
 - [Calculateur RQAP](https://mesfinances.co/outils/rqap): Calcule tes prestations du Régime québécois d'assurance parentale (RQAP) selon ton salaire.
